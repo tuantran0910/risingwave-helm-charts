@@ -75,7 +75,7 @@ spec:
       {{- toYaml .Values.frontendComponent.nodeSelector | nindent 8 }}
       {{- end }}
       serviceAccountName: {{ include "risingwave.serviceAccountName" . }}
-      automountServiceAccountToken: true
+      automountServiceAccountToken: {{ .Values.serviceAccount.automountServiceAccountToken }}
       hostNetwork: false
       hostPID: false
       hostIPC: false
@@ -103,6 +103,10 @@ spec:
       enableServiceLinks: false
       preemptionPolicy: PreemptLowerPriority
       setHostnameAsFQDN: false
+      {{- if .Values.frontendComponent.initContainers }}
+      initContainers:
+      {{- toYaml .Values.frontendComponent.initContainers | nindent 6 }}
+      {{- end }}
       containers:
       - name: frontend
         image: {{ include "risingwave.image" . }}

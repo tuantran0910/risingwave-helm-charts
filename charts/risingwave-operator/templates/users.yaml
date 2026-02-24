@@ -1,0 +1,79 @@
+{{/*
+Copyright RisingWave Labs
+SPDX-License-Identifier: APACHE-2.0
+*/}}
+
+{{- $um := index .Values "user-management" }}
+{{- if and $um $um.users }}
+{{- $globalRisingWaveRef := $um.risingWaveRef | default dict }}
+{{- $globalConnectionRef := $um.connectionRef | default dict }}
+{{- $globalRelease := $um.risingwaveRelease | default dict }}
+{{- $globalCredentials := $um.credentials | default dict }}
+
+{{- range $i, $user := $um.users }}
+{{- if gt $i 0 }}
+---
+{{- end }}
+apiVersion: risingwave.risingwavelabs.com/v1alpha1
+kind: RisingWaveUser
+metadata:
+  name: {{ include "risingwave-operator.fullname" $ }}-user-{{ $user.username | lower }}
+  namespace: {{ $.Release.Namespace }}
+  labels:
+    {{- include "risingwave-operator.labels" $ | nindent 4 }}
+    app.kubernetes.io/component: user-management
+  {{- if $.Values.commonAnnotations }}
+  annotations:
+    {{- toYaml $.Values.commonAnnotations | nindent 4 }}
+  {{- end }}
+spec:
+  {{- /* Priority 1: risingWaveRef — direct CRD reference */}}
+  {{- if $globalRisingWaveRef.name }}
+  risingWaveRef:
+    name: {{ $globalRisingWaveRef.name }}
+    {{- if $globalRisingWaveRef.namespace }}
+    namespace: {{ $globalRisingWaveRef.namespace }}
+    {{- end }}
+    {{- if $globalCredentials }}
+    credentials:
+      {{- toYaml $globalCredentials | nindent 6 }}
+    {{- end }}
+  {{- /* Priority 2: connectionRef — explicit host/port */}}
+  {{- else if $globalConnectionRef.host }}
+  connectionRef:
+    host: {{ $globalConnectionRef.host }}
+    port: {{ $globalConnectionRef.port | default 4567 }}
+    {{- if $globalCredentials }}
+    credentials:
+      {{- toYaml $globalCredentials | nindent 6 }}
+    {{- end }}
+  {{- /* Priority 3: risingwaveRelease — auto-derive from Helm release */}}
+  {{- else if $globalRelease.name }}
+  {{- $ns := $globalRelease.namespace | default $.Release.Namespace }}
+  connectionRef:
+    host: {{ printf "%s-risingwave-frontend.%s.svc.cluster.local" $globalRelease.name $ns }}
+    port: 4567
+    {{- if $globalCredentials }}
+    credentials:
+      {{- toYaml $globalCredentials | nindent 6 }}
+    {{- end }}
+  {{- end }}
+  name: {{ $user.username }}
+  {{- if $user.password }}
+  password:
+    {{- toYaml $user.password | nindent 4 }}
+  {{- end }}
+  {{- if $user.auth }}
+  auth:
+    {{- toYaml $user.auth | nindent 4 }}
+  {{- end }}
+  {{- if $user.permissions }}
+  permissions:
+    {{- toYaml $user.permissions | nindent 4 }}
+  {{- end }}
+  {{- if $user.grants }}
+  grants:
+    {{- toYaml $user.grants | nindent 4 }}
+  {{- end }}
+{{- end }}
+{{- end }}

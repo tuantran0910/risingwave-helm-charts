@@ -249,3 +249,55 @@ monitor:
     ## @param monitor.podMonitor.relabelings [array] Prometheus relabeling rules
     ##
     relabelings: [ ]
+
+## @section User management
+##
+## Manages RisingWave database users via the RisingWaveUser CRD.
+## The operator will create/update/delete users in the target RisingWave cluster.
+##
+user-management:
+  ## Connection to RisingWave. Pick ONE of the following (checked in order):
+  ##
+  ## 1. risingwaveRelease — auto-derives host/port from a risingwave Helm release.
+  ##    Constructs: <name>-risingwave-frontend.<namespace>.svc.cluster.local:4567
+  # risingwaveRelease:
+  #   name: my-risingwave       # Helm release name (required)
+  #   namespace: ""             # Defaults to .Release.Namespace
+  ##
+  ## 2. connectionRef — explicit host/port for externally managed RisingWave.
+  # connectionRef:
+  #   host: risingwave.example.com
+  #   port: 4567
+  ##
+  ## 3. risingWaveRef — reference to an operator-managed RisingWave CR.
+  # risingWaveRef:
+  #   name: my-risingwave
+  ##
+  ## Admin credentials (applies to both risingwaveRelease and connectionRef).
+  # credentials:
+  #   username: root
+  #   passwordSecretRef:
+  #     name: rw-admin-credentials
+  #     key: password
+
+  ## @param user-management.users [array] List of database users to create.
+  ## Each entry creates a RisingWaveUser custom resource.
+  ##
+  ## e.g:
+  ## users:
+  ##   - username: viz
+  ##     password:
+  ##       secretRef:
+  ##         name: user-credentials
+  ##         key: viz
+  ##     grants:
+  ##       databases:
+  ##         - name: dev
+  ##           privileges: [CONNECT, CREATE]
+  ##           schemas:
+  ##             - name: public
+  ##               privileges: [USAGE]
+  ##               tables:
+  ##                 - name: orders
+  ##                   privileges: [SELECT, INSERT]
+  users: []

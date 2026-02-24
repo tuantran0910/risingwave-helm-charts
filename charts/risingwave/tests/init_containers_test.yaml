@@ -1,0 +1,66 @@
+suite: Test custom initContainers
+templates:
+- templates/compute-sts.yaml
+- templates/frontend-deploy.yaml
+- templates/meta-sts.yaml
+- templates/compactor-deploy.yaml
+tests:
+- it: should correctly inject custom initContainers for compute Component
+  template: templates/compute-sts.yaml
+  set:
+    tags:
+      bundle: true
+    computeComponent.initContainers:
+      - name: custom-init-compute
+        image: busybox
+  asserts:
+  - contains:
+      path: spec.template.spec.initContainers
+      content:
+        name: custom-init-compute
+        image: busybox
+
+- it: should correctly inject custom initContainers for frontend Component
+  template: templates/frontend-deploy.yaml
+  set:
+    tags:
+      bundle: true
+    frontendComponent.initContainers:
+      - name: custom-init-frontend
+        image: busybox
+  asserts:
+  - contains:
+      path: spec.template.spec.initContainers
+      content:
+        name: custom-init-frontend
+        image: busybox
+
+- it: should correctly inject custom initContainers for meta Component
+  template: templates/meta-sts.yaml
+  set:
+    tags:
+      bundle: true
+    metaComponent.initContainers:
+      - name: custom-init-meta
+        image: busybox
+  asserts:
+  - contains:
+      path: spec.template.spec.initContainers
+      content:
+        name: custom-init-meta
+        image: busybox
+
+- it: should correctly inject custom initContainers for compactor Component
+  template: templates/compactor-deploy.yaml
+  set:
+    tags:
+      bundle: true
+    compactorComponent.initContainers:
+      - name: custom-init-compactor
+        image: busybox
+  asserts:
+  - contains:
+      path: spec.template.spec.initContainers
+      content:
+        name: custom-init-compactor
+        image: busybox

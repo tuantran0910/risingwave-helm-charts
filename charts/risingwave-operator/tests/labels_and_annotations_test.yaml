@@ -11,6 +11,12 @@ set:
   monitor:
     podMonitor:
       enabled: true
+
+  user-management:
+    risingwaveRelease:
+      name: test-rw
+    users:
+      - username: test-user
 tests:
 - it: objects should have labels by default
   asserts:

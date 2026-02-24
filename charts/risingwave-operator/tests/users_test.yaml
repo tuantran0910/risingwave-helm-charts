@@ -1,0 +1,215 @@
+suite: Test RisingWaveUser management
+templates:
+  - templates/users.yaml
+chart:
+  appVersion: 1.0.0
+  version: 0.0.1
+tests:
+  - it: should not render when users list is empty
+    set:
+      user-management:
+        users: []
+    asserts:
+      - hasDocuments:
+          count: 0
+
+  - it: should render RisingWaveUser with risingwaveRelease auto-derived host
+    set:
+      user-management:
+        risingwaveRelease:
+          name: my-rw
+        users:
+          - username: viz
+    asserts:
+      - hasDocuments:
+          count: 1
+      - containsDocument:
+          apiVersion: risingwave.risingwavelabs.com/v1alpha1
+          kind: RisingWaveUser
+      - equal:
+          path: spec.name
+          value: viz
+      - equal:
+          path: spec.connectionRef.host
+          value: my-rw-risingwave-frontend.NAMESPACE.svc.cluster.local
+      - equal:
+          path: spec.connectionRef.port
+          value: 4567
+      - notExists:
+          path: spec.risingWaveRef
+
+  - it: should render RisingWaveUser with risingwaveRelease custom namespace
+    set:
+      user-management:
+        risingwaveRelease:
+          name: my-rw
+          namespace: production
+        users:
+          - username: viz
+    asserts:
+      - equal:
+          path: spec.connectionRef.host
+          value: my-rw-risingwave-frontend.production.svc.cluster.local
+
+  - it: should render RisingWaveUser with explicit connectionRef
+    set:
+      user-management:
+        connectionRef:
+          host: rw.example.com
+          port: 5432
+        users:
+          - username: admin-user
+    asserts:
+      - equal:
+          path: spec.connectionRef.host
+          value: rw.example.com
+      - equal:
+          path: spec.connectionRef.port
+          value: 5432
+      - equal:
+          path: spec.name
+          value: admin-user
+
+  - it: should render RisingWaveUser with risingWaveRef
+    set:
+      user-management:
+        risingWaveRef:
+          name: my-risingwave
+        users:
+          - username: viz
+    asserts:
+      - equal:
+          path: spec.risingWaveRef.name
+          value: my-risingwave
+      - notExists:
+          path: spec.connectionRef
+
+  - it: should include credentials in connectionRef
+    set:
+      user-management:
+        connectionRef:
+          host: rw.example.com
+        credentials:
+          username: admin
+          passwordSecretRef:
+            name: admin-secret
+            key: password
+        users:
+          - username: viz
+    asserts:
+      - equal:
+          path: spec.connectionRef.credentials.username
+          value: admin
+      - equal:
+          path: spec.connectionRef.credentials.passwordSecretRef.name
+          value: admin-secret
+
+  - it: should include credentials in risingWaveRef
+    set:
+      user-management:
+        risingWaveRef:
+          name: my-risingwave
+        credentials:
+          username: admin
+        users:
+          - username: viz
+    asserts:
+      - equal:
+          path: spec.risingWaveRef.credentials.username
+          value: admin
+
+  - it: should render user with password secretRef
+    set:
+      user-management:
+        risingwaveRelease:
+          name: my-rw
+        users:
+          - username: viz
+            password:
+              secretRef:
+                name: user-credentials
+                key: viz
+    asserts:
+      - equal:
+          path: spec.password.secretRef.name
+          value: user-credentials
+      - equal:
+          path: spec.password.secretRef.key
+          value: viz
+
+  - it: should render user with grants
+    set:
+      user-management:
+        risingwaveRelease:
+          name: my-rw
+        users:
+          - username: viz
+            grants:
+              databases:
+                - name: dev
+                  privileges:
+                    - CONNECT
+                    - CREATE
+    asserts:
+      - equal:
+          path: spec.grants.databases[0].name
+          value: dev
+      - contains:
+          path: spec.grants.databases[0].privileges
+          content: CONNECT
+      - contains:
+          path: spec.grants.databases[0].privileges
+          content: CREATE
+
+  - it: should render user with permissions
+    set:
+      user-management:
+        risingwaveRelease:
+          name: my-rw
+        users:
+          - username: viz
+            permissions:
+              - CREATEDB
+              - NOSUPERUSER
+    asserts:
+      - contains:
+          path: spec.permissions
+          content: CREATEDB
+      - contains:
+          path: spec.permissions
+          content: NOSUPERUSER
+
+  - it: should render multiple users
+    set:
+      user-management:
+        risingwaveRelease:
+          name: my-rw
+        users:
+          - username: user-a
+          - username: user-b
+    asserts:
+      - hasDocuments:
+          count: 2
+      - documentIndex: 0
+        equal:
+          path: spec.name
+          value: user-a
+      - documentIndex: 1
+        equal:
+          path: spec.name
+          value: user-b
+
+  - it: risingWaveRef takes priority over connectionRef
+    set:
+      user-management:
+        risingWaveRef:
+          name: my-risingwave
+        connectionRef:
+          host: rw.example.com
+        users:
+          - username: viz
+    asserts:
+      - exists:
+          path: spec.risingWaveRef
+      - notExists:
+          path: spec.connectionRef

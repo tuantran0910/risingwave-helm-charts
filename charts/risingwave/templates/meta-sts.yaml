@@ -82,7 +82,7 @@ spec:
       {{- toYaml .Values.metaComponent.nodeSelector | nindent 8 }}
       {{- end }}
       serviceAccountName: {{ include "risingwave.serviceAccountName" . }}
-      automountServiceAccountToken: true
+      automountServiceAccountToken: {{ .Values.serviceAccount.automountServiceAccountToken }}
       hostNetwork: false
       hostPID: false
       hostIPC: false
@@ -111,7 +111,13 @@ spec:
       preemptionPolicy: PreemptLowerPriority
       setHostnameAsFQDN: false
       initContainers:
-      {{- include "risingwave.metaInitContainers" . | nindent 6 }}
+      {{- $metaInitContainers := include "risingwave.metaInitContainers" . }}
+      {{- if $metaInitContainers }}
+      {{- $metaInitContainers | nindent 6 }}
+      {{- end }}
+      {{- if .Values.metaComponent.initContainers }}
+      {{- toYaml .Values.metaComponent.initContainers | nindent 6 }}
+      {{- end }}
       containers:
       - name: meta
         image: {{ include "risingwave.image" . }}
@@ -285,11 +291,13 @@ spec:
           value: {{ include "risingwave.sqlEndpoint" . }}
         {{- end }}
         {{ include "risingwave.metaStoreSQLBackendCredentialEnvs" . | nindent 8 }}
+        {{- if default true .Values.secretStore.privateKey.enabled }}
         - name: RW_SECRET_STORE_PRIVATE_KEY_HEX
           valueFrom:
             secretKeyRef:
               name: {{ include "risingwave.secretStoreSecretName" . }}
               key: {{ include "risingwave.secretStorePrivateKeySecretKey" . }}
+        {{- end }}
         resources:
           {{- if .Values.metaComponent.resources.limits }}
           limits:

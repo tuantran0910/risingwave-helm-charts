@@ -86,7 +86,7 @@ spec:
       {{- toYaml .Values.standalone.nodeSelector | nindent 8 }}
       {{- end }}
       serviceAccountName: {{ include "risingwave.serviceAccountName" . }}
-      automountServiceAccountToken: true
+      automountServiceAccountToken: {{ .Values.serviceAccount.automountServiceAccountToken }}
       hostNetwork: false
       hostPID: false
       hostIPC: false
@@ -118,7 +118,13 @@ spec:
       preemptionPolicy: PreemptLowerPriority
       setHostnameAsFQDN: false
       initContainers:
-      {{- include "risingwave.metaInitContainers" . | nindent 6 }}
+      {{- $metaInitContainers := include "risingwave.metaInitContainers" . }}
+      {{- if $metaInitContainers }}
+      {{- $metaInitContainers | nindent 6 }}
+      {{- end }}
+      {{- if .Values.standalone.initContainers }}
+      {{- toYaml .Values.standalone.initContainers | nindent 6 }}
+      {{- end }}
       containers:
       - name: standalone
         image: {{ include "risingwave.image" . }}
@@ -317,11 +323,13 @@ spec:
         - name: RW_SSL_KEY
           value: /risingwave/certs/tls.key
         {{- end }}
+        {{- if default true .Values.secretStore.privateKey.enabled }}
         - name: RW_SECRET_STORE_PRIVATE_KEY_HEX
           valueFrom:
             secretKeyRef:
               name: {{ include "risingwave.secretStoreSecretName" . }}
               key: {{ include "risingwave.secretStorePrivateKeySecretKey" . }}
+        {{- end }}
         {{- if .Values.frontendComponent.webhookListener }}
         - name: RW_WEBHOOK_LISTEN_ADDR
           value: "0.0.0.0:{{ .Values.ports.frontend.http }}"

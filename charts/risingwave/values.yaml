@@ -266,6 +266,11 @@ standalone:
   ##
   additionalContainers: [ ]
 
+  ## @param standalone.initContainers Init containers to add to the component pods.
+  ## Ref: https://kubernetes.io/docs/concepts/containers/
+  ##
+  initContainers: [ ]
+
   ## @param standalone.nodeSelector Node labels for pod assignment.
   ## Ref: https://kubernetes.io/docs/concepts/configuration/assign-pod-node/
   ##
@@ -670,6 +675,9 @@ secretStore:
   ## be in the HEX format and have a length of 128 bits / 16 bytes.
   ##
   privateKey:
+    ## @param secretStore.privateKey.enabled Enable the secret store private key.
+    ##
+    enabled: true
     ## @param secretStore.privateKey.value Private key value. If set to empty, a new random
     ## private key will be generated.
     ##
@@ -781,6 +789,11 @@ metaComponent:
   ## Ref: https://kubernetes.io/docs/concepts/containers/
   ##
   additionalContainers: [ ]
+
+  ## @param metaComponent.initContainers Init containers to add to the component pods.
+  ## Ref: https://kubernetes.io/docs/concepts/containers/
+  ##
+  initContainers: [ ]
 
   ## @param metaComponent.nodeSelector Node labels for pod assignment.
   ## Ref: https://kubernetes.io/docs/concepts/configuration/assign-pod-node/
@@ -921,6 +934,11 @@ frontendComponent:
   ## Ref: https://kubernetes.io/docs/concepts/containers/
   ##
   additionalContainers: [ ]
+
+  ## @param frontendComponent.initContainers Init containers to add to the component pods.
+  ## Ref: https://kubernetes.io/docs/concepts/containers/
+  ##
+  initContainers: [ ]
 
   ## @param frontendComponent.nodeSelector Node labels for pod assignment.
   ## Ref: https://kubernetes.io/docs/concepts/configuration/assign-pod-node/
@@ -1087,6 +1105,11 @@ computeComponent:
   ##
   additionalContainers: [ ]
 
+  ## @param computeComponent.initContainers Init containers to add to the component pods.
+  ## Ref: https://kubernetes.io/docs/concepts/containers/
+  ##
+  initContainers: [ ]
+
   ## @param computeComponent.nodeSelector Node labels for pod assignment.
   ## Ref: https://kubernetes.io/docs/concepts/configuration/assign-pod-node/
   ##
@@ -1228,6 +1251,11 @@ compactorComponent:
   ## Ref: https://kubernetes.io/docs/concepts/containers/
   ##
   additionalContainers: [ ]
+
+  ## @param compactorComponent.initContainers Init containers to add to the component pods.
+  ## Ref: https://kubernetes.io/docs/concepts/containers/
+  ##
+  initContainers: [ ]
 
   ## @param compactorComponent.nodeSelector Node labels for pod assignment.
   ## Ref: https://kubernetes.io/docs/concepts/configuration/assign-pod-node/
