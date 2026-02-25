@@ -323,7 +323,7 @@ spec:
         - name: RW_SSL_KEY
           value: /risingwave/certs/tls.key
         {{- end }}
-        {{- if default true .Values.secretStore.privateKey.enabled }}
+        {{- if ne (toString .Values.secretStore.privateKey.enabled) "false" }}
         - name: RW_SECRET_STORE_PRIVATE_KEY_HEX
           valueFrom:
             secretKeyRef:

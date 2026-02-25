@@ -1336,6 +1336,10 @@ icebergCompactorComponent:
   ##
   replicas: 1
 
+  ## @param icebergCompactorComponent.podLabels Labels to add to the component pods.
+  ##
+  podLabels: { }
+
   ## All configurations are the same as compactorComponent.
   ## For brevity, they are not repeated here.
   ## Ref: compactorComponent
